@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iframe Content</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f9f9f9;
+            padding: 20px;
+        }
+
+        .iframe-container {
+            background-color: white;
+            border-radius: 6px;
+            padding: 20px;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        p {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-tab {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .btn-tab:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-tab:active {
+            transform: translateY(0);
+        }
+
+        .status-message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .status-message.show {
+            display: block;
+        }
+
+        .status-message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-message.info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .divider {
+            margin: 20px 0;
+            border: none;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .info-section {
+            background-color: #fffacd;
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            border-left: 4px solid #f0ad4e;
+        }
+
+        .info-section p {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        .counter-display {
+            background-color: #e3f2fd;
+            border: 2px solid #2196f3;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .counter-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #1976d2;
+            margin: 10px 0;
+        }
+
+        .counter-label {
+            font-size: 14px;
+            color: #555;
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="iframe-container">
+        <h2>📢 Iframe Navigation Control</h2>
+
+        <div class="counter-display">
+            <div class="counter-label">⏱️ Running Counter (proves iframe persistence):</div>
+            <div class="counter-value" id="counter">0</div>
+            <div class="counter-label">This counter keeps running even when the iframe moves between tabs!</div>
+        </div>
+        
+        <div class="info-section">
+            <p><strong>ℹ️ This iframe can control the parent window's tabs!</strong></p>
+            <p>Click any button below to switch to that tab in the parent page.</p>
+        </div>
+
+        <p>Use the buttons below to switch between tabs in the parent window:</p>
+
+        <div class="button-group">
+            <button class="btn-tab" onclick="switchToTab('tab1')">Go to Tab 1</button>
+            <button class="btn-tab" onclick="switchToTab('tab2')">Go to Tab 2</button>
+            <button class="btn-tab" onclick="switchToTab('tab3')">Go to Tab 3</button>
+            <button class="btn-tab" onclick="switchToTab('tab4')">Go to Tab 4</button>
+        </div>
+
+        <div id="statusMessage" class="status-message"></div>
+
+        <hr class="divider">
+
+        <p><small>💡 <strong>How it works:</strong> This iframe uses the <code>postMessage</code> API to communicate with the parent window and request tab switches.</small></p>
+    </div>
+
+    <script>
+        let counter = 0;
+
+        // Update counter every 100ms
+        setInterval(() => {
+            counter++;
+            document.getElementById('counter').textContent = counter;
+        }, 100);
+
+        function switchToTab(tabId) {
+            // Send a message to the parent window
+            parent.postMessage({
+                action: 'switchTab',
+                tabId: tabId
+            }, '*'); // In production, specify the exact origin instead of '*'
+
+            // Show status message
+            showStatus(`Switching to ${tabId}...`, 'success');
+        }
+
+        function showStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.textContent = message;
+            statusDiv.className = `status-message show ${type}`;
+
+            // Auto-hide after 3 seconds
+            setTimeout(() => {
+                statusDiv.classList.remove('show');
+            }, 3000);
+        }
+
+        // Optional: Log that the iframe has loaded
+        console.log('Iframe content loaded successfully');
+    </script>
+</body>
+</html>
